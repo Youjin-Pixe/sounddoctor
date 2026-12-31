@@ -42,7 +42,7 @@ Key design choices:
 
 - **All signal processing is client-side.** No inference endpoint, no GPU, no paid AI API. This keeps cost near zero, works on poor workshop connectivity, and means recordings stay on the device by default.
 - **Classical, transparent matching.** Distance between normalised fingerprints, converted to relative scores. The user sees the same peaks the algorithm used.
-- **Amplify Gen 2 backend as code** (`amplify/` directory): Data models for `InspectionRecord` and `FaultProfile`, optional Storage bucket for clips, Hosting wired to the repo for CI/CD.
+- **Amplify Gen 3 backend as code** (`amplify/` directory): Data models for `InspectionRecord` and `FaultProfile`, optional Storage bucket for clips, Hosting wired to the repo for CI/CD.
 
 ## Local development
 
@@ -59,7 +59,7 @@ Open the local URL printed by the dev server. The seed demo, spectrum view, matc
 
 ```bash
 # optional: provision a personal cloud sandbox backend (requires AWS credentials)
-npx ampx sandbox  # optional Gen 2 backend (Data/Storage); hosting-only deploy also works
+aws amplifygen3 deploy --prebuilt app  # Amplify Gen 3 (competition requirement); see docs/amplify-skill-proof-plan.md
 ```
 
 Microphone capture requires a secure context: `localhost` works; on a phone, use the deployed HTTPS URL.
@@ -71,7 +71,7 @@ Microphone capture requires a secure context: `localhost` works; on a phone, use
 3. Amplify detects the Gen 2 backend (`amplify/`) and provisions Hosting, Data, and Storage; accept the default build settings, or use the committed `amplify.yml` if present.
 4. Deploy. The generated HTTPS URL is the shareable demo link — seed sounds work with no account.
 
-To tear down a sandbox backend: `npx ampx sandbox  # optional Gen 2 backend (Data/Storage); hosting-only deploy also works delete`.
+To tear down a sandbox backend: `aws amplifygen3 deploy --prebuilt app  # Amplify Gen 3 (competition requirement); see docs/amplify-skill-proof-plan.md delete`.
 
 ## Cost (estimates)
 
