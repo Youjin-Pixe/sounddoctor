@@ -85,5 +85,5 @@ I learned that honesty labels are a feature, not a disclaimer: "synthetic seed",
 
 - **Live app:** https://sounddoctor.amplify.app (no sign-up; seed demo works immediately)
 - **Source code:** https://github.com/Youjin-Pixe/sounddoctor (MIT licensed)
-- **Demo video:** _link to be added after public upload — recording prepared, under 3 minutes, synthetic/estimate labels burned into captions_
+- **Demo video:** https://youtu.be/m01AScHwCEM (under 3 minutes, synthetic/estimate labels burned into captions)
 - **Category:** #workplace-efficiency
