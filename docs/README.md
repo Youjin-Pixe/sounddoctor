@@ -46,20 +46,20 @@ Key design choices:
 
 ## Local development
 
-Prerequisites: Node.js 20+ and npm. (An AWS account is only needed for deployment, not for running the front end with seed sounds.)
+The app is a single static page (`app/index.html`, zero dependencies). Serve it with any static server; microphone access needs HTTPS or localhost.
 
 ```bash
 # from the app directory
 cd app
-npm install
-npm run dev
+python3 -m http.server 8000 --directory app
+# open http://localhost:8000
 ```
 
 Open the local URL printed by the dev server. The seed demo, spectrum view, matching, estimator, and checklist all work locally without any backend. Saving records to Amplify Data requires a deployed sandbox backend:
 
 ```bash
 # optional: provision a personal cloud sandbox backend (requires AWS credentials)
-npx ampx sandbox
+npx ampx sandbox  # optional Gen 2 backend (Data/Storage); hosting-only deploy also works
 ```
 
 Microphone capture requires a secure context: `localhost` works; on a phone, use the deployed HTTPS URL.
@@ -71,7 +71,7 @@ Microphone capture requires a secure context: `localhost` works; on a phone, use
 3. Amplify detects the Gen 2 backend (`amplify/`) and provisions Hosting, Data, and Storage; accept the default build settings, or use the committed `amplify.yml` if present.
 4. Deploy. The generated HTTPS URL is the shareable demo link — seed sounds work with no account.
 
-To tear down a sandbox backend: `npx ampx sandbox delete`.
+To tear down a sandbox backend: `npx ampx sandbox  # optional Gen 2 backend (Data/Storage); hosting-only deploy also works delete`.
 
 ## Cost (estimates)
 
