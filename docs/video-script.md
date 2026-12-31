@@ -7,9 +7,9 @@
 
 ## Shot 1 — Hook: the machine is talking (0:00–0:20)
 
-- **Visual:** Title card: "SoundDoctor — the machine stethoscope." Cut to the app's first screen: six seed-sound cards, no login prompt. Cursor hovers, does not click yet.
+- **Visual:** Title card: "SoundDoctor — the machine stethoscope." Cut to the app's first screen: five seed-sound cards, no login prompt. Cursor hovers, does not click yet.
 - **On-screen text:** `No account needed · Synthetic seed sounds`
-- **Narration:** "Every small factory has one person who can hear a fault before anyone sees it. SoundDoctor turns that ear into a tool anyone on shift can use. No account, no analyzer — just ten seconds of sound."
+- **Narration:** "This is SoundDoctor, built for the AWS Amplify Your Ideas competition. Every small factory has one person who can hear a fault before anyone sees it. SoundDoctor turns that ear into a tool anyone on shift can use. No account, no analyzer — just ten seconds of sound."
 
 ## Shot 2 — Normal: the green light (0:20–0:55)
 

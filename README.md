@@ -8,7 +8,7 @@ Built for the **AWS Amplify Your Ideas** competition (#workplace-efficiency). De
 
 ## Features
 
-- **No-account seed demo** — six built-in synthetic sounds (normal operation, bearing wear, misalignment, looseness, cavitation, ambiguous) playable on the first screen, so the mechanism is visible before any microphone permission.
+- **No-account seed demo** — five built-in synthetic sounds (normal operation, bearing wear, misalignment, looseness, cavitation) playable on the first screen, so the mechanism is visible before any microphone permission.
 - **Live spectrum view** — Web Audio API FFT rendered in real time, with dominant peaks marked; fault peaks highlighted against the normal baseline.
 - **Spectral fingerprint matching** — each recording is reduced to normalised band energies, peak positions/heights, and shape descriptors, then compared with the seed fault library. Results are ranked relative match scores, worded as "consistent with," never as a definitive diagnosis.
 - **Record or upload** — capture ~10 seconds from a phone/laptop microphone, or upload a short audio clip. Analysis runs entirely on-device; nothing is uploaded unless you explicitly save a record.
@@ -31,10 +31,8 @@ Built for the **AWS Amplify Your Ideas** competition (#workplace-efficiency). De
 └──────────────────────────────────┬──────────────────────────────────────────────┘
                                    │ only when user saves a record
 ┌──────────────────────────────────▼──────────────────────────────────────────────┐
-│  AWS Amplify                                                                    │
-│  ├─ Hosting   static web app                                                    │
-│  ├─ Data      inspection records + fault library (AppSync / DynamoDB)           │
-│  └─ Storage   optional saved recordings (S3)                                    │
+│  AWS Amplify (Gen 3, free Basic plan, ap-southeast-2)                           │
+│  └─ Hosting   static web app (prebuilt zip deploy, no backend)                  │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -42,7 +40,7 @@ Key design choices:
 
 - **All signal processing is client-side.** No inference endpoint, no GPU, no paid AI API. This keeps cost near zero, works on poor workshop connectivity, and means recordings stay on the device by default.
 - **Classical, transparent matching.** Distance between normalised fingerprints, converted to relative scores. The user sees the same peaks the algorithm used.
-- **Amplify Gen 3 backend as code** (`amplify/` directory): Data models for `InspectionRecord` and `FaultProfile`, optional Storage bucket for clips, Hosting wired to the repo for CI/CD.
+- **No backend.** History lives in browser local storage. Deployed as a prebuilt static site on the new AWS Amplify (Gen 3) free Basic plan: https://sounddoctor.amplify.app
 
 ## Local development
 
@@ -55,23 +53,21 @@ python3 -m http.server 8000 --directory app
 # open http://localhost:8000
 ```
 
-Open the local URL printed by the dev server. The seed demo, spectrum view, matching, estimator, and checklist all work locally without any backend. Saving records to Amplify Data requires a deployed sandbox backend:
-
-```bash
-# optional: provision a personal cloud sandbox backend (requires AWS credentials)
-aws amplifygen3 deploy --prebuilt app  # Amplify Gen 3 (competition requirement); see docs/amplify-skill-proof-plan.md
-```
+Open the local URL printed by the dev server. The seed demo, spectrum view, matching, estimator, and checklist all work locally without any backend. No backend is required; saved records stay in browser local storage.
 
 Microphone capture requires a secure context: `localhost` works; on a phone, use the deployed HTTPS URL.
 
 ## Deployment (AWS Amplify)
 
-1. Push this repository to GitHub (or your Git provider).
-2. In the AWS Amplify console, choose **Create new app → Host web app**, connect the repository and branch.
-3. Amplify detects the Gen 2 backend (`amplify/`) and provisions Hosting, Data, and Storage; accept the default build settings, or use the committed `amplify.yml` if present.
-4. Deploy. The generated HTTPS URL is the shareable demo link — seed sounds work with no account.
+Live: **https://sounddoctor.amplify.app** (Gen 3, Sydney ap-southeast-2, free Basic plan, zip/prebuilt deploy of `app/`).
 
-To tear down a sandbox backend: `aws amplifygen3 deploy --prebuilt app  # Amplify Gen 3 (competition requirement); see docs/amplify-skill-proof-plan.md delete`.
+CLI path (Agent Toolkit `aws-amplify` skill; see `docs/agent-toolkit-proof.md`):
+
+```bash
+aws agent-toolkit add-skill --skill-name aws-amplify
+aws amplifygen3 deploy --prebuilt app --region ap-southeast-2            # preview
+aws amplifygen3 deploy --prebuilt app --env production --region ap-southeast-2
+```
 
 ## Cost (estimates)
 
@@ -80,8 +76,7 @@ Estimates for planning, based on the structure of Amplify free-tier allowances a
 | Component | Use here | Estimated monthly cost at workshop scale |
 |---|---|---|
 | Amplify Hosting | Static app, a few GB transfer | $0 within free-tier allowance (estimate) |
-| Amplify Data (AppSync + DynamoDB) | Records + fault library, thousands of small operations | $0 within free-tier allowance (estimate) |
-| Amplify Storage (S3) | Optional saved 10-second clips | $0 within free-tier allowance (estimate); cents beyond |
+| Backend / database / storage | None (browser local storage) | $0 |
 | Client-side FFT | All analysis | $0 |
 | Paid AI / inference | None used | $0 |
 
@@ -99,7 +94,7 @@ Expected total: **an estimated $0/month** for a single workshop or classroom ins
 
 ```
 sounddoctor/
-├── app/        # web application (front end + Amplify backend definition)
+├── app/        # static web application (single file, zero dependencies)
 └── docs/
     ├── article-en.md     # competition article (English)
     ├── video-script.md   # <3-minute demo video script & storyboard
@@ -108,4 +103,4 @@ sounddoctor/
 
 ## License
 
-MIT — see `LICENSE` if present in the repository root.
+MIT — see [LICENSE](LICENSE).

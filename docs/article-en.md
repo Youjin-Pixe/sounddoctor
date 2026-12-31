@@ -12,7 +12,7 @@ SoundDoctor starts from a simple observation: the machines are already talking, 
 
 ## What SoundDoctor does
 
-Open the page. No account is required to try it. Six built-in seed sounds are ready on the first screen — normal operation, bearing wear, misalignment, looseness, cavitation, and an ambiguous case — so the mechanism is visible before you record anything. Tap one and you immediately see its spectrum: frequency along the horizontal axis, energy along the vertical axis, with the dominant peaks marked.
+Open the page. No account is required to try it. Five built-in seed sounds are ready on the first screen — normal operation, bearing wear, misalignment, looseness, and cavitation — so the mechanism is visible before you record anything. Tap one and you immediately see its spectrum: frequency along the horizontal axis, energy along the vertical axis, with the dominant peaks marked.
 
 Then record ten seconds of your own machine, or upload a short clip. SoundDoctor analyses the audio entirely in the browser, extracts a spectral fingerprint, compares it against the seed fault library, and returns three things:
 
@@ -40,15 +40,14 @@ The downtime estimate deserves a note on honesty: it is arithmetic on numbers th
 
 ## Running it on AWS Amplify: an estimated cost of nearly zero
 
-SoundDoctor is designed so the expensive parts do not exist. FFT analysis is client-side. There is no inference endpoint, no GPU, no streaming pipeline. AWS Amplify provides the three things the prototype actually needs: Hosting for the static web app, Data (AppSync and DynamoDB under the hood) for saved inspection records and the fault library, and optional Storage (S3) if a user chooses to keep a recording with a record.
+SoundDoctor is designed so the expensive parts do not exist. FFT analysis is client-side. There is no inference endpoint, no GPU, no streaming pipeline. AWS Amplify (Gen 3, free Basic plan) provides the one thing the prototype actually needs: hosting for the static web app. Inspection history is kept in the browser's local storage; there is no backend, database, or object storage to bill.
 
 The table below is an **estimate for planning purposes**, based on the structure of Amplify's free-tier allowances at the time of writing. Free-tier terms change; anyone deploying this should verify current pricing in the AWS console before relying on these figures. The point of the table is the shape of the cost, not false precision.
 
 | Component | What it does here | Illustrative monthly usage (estimate) | Estimated cost |
 |---|---|---|---|
 | Amplify Hosting | Serves the static app | A few GB of transfer; a handful of builds | $0 within free-tier allowance (estimate) |
-| Amplify Data (AppSync + DynamoDB) | Inspection records, fault library | Thousands of small record reads/writes | $0 within free-tier allowance (estimate) |
-| Amplify Storage (S3) | Optional saved recordings | A few hundred 10-second clips, if enabled | $0 within free-tier allowance (estimate); cents beyond it |
+| Backend / database / storage | None — history in browser local storage | — | $0 |
 | Client-side FFT | All signal analysis | Unlimited recordings, on-device | $0 — no server compute |
 | Paid AI / inference APIs | None used | — | $0 |
 
@@ -58,10 +57,33 @@ In other words, a single workshop, or a classroom of trainees practising on seed
 
 This section is not fine print. It is part of the design.
 
-**The seed fault library is synthetic.** The six built-in sounds are generated programmatically to illustrate characteristic spectral shapes — a clean harmonic stack for normal operation, repetitive high-frequency impacts for bearing wear, and so on. They are **not recordings of real machines**, they were not collected from any factory, and no real user data, customer recordings, or field measurements are presented anywhere in this project. Synthetic seeds make the mechanism demonstrable on the first screen with no account and no microphone permission, which is why they exist. They also mean the match scores demonstrate *how* comparison works, not validated diagnostic accuracy.
+**The seed fault library is synthetic.** The five built-in sounds are generated programmatically to illustrate characteristic spectral shapes — a clean harmonic stack for normal operation, repetitive high-frequency impacts for bearing wear, and so on. They are **not recordings of real machines**, they were not collected from any factory, and no real user data, customer recordings, or field measurements are presented anywhere in this project. Synthetic seeds make the mechanism demonstrable on the first screen with no account and no microphone permission, which is why they exist. They also mean the match scores demonstrate *how* comparison works, not validated diagnostic accuracy.
 
 **A phone microphone is not a calibrated sensor.** Frequency response varies by device, cases and wind distort recordings, and workshop background noise contaminates everything. SoundDoctor mitigates this with normalisation and by emphasising spectral shape, but it cannot remove it. Results are triage guidance for a human decision, never a safety certification.
 
 **Real diagnosis needs real data.** A production version would need labelled recordings from actual machines, collected with consent, across device types and environments, validated against teardown findings — work this prototype explicitly has not done. Until then, the honest claim is narrow: SoundDoctor makes machine sound visible, comparable, and actionable for people who currently have only memory and ears.
 
 That narrow claim is still worth making. The veteran mechanic's ear is one of the most valuable instruments in a small factory, and it is the only one that cannot be in two places, cannot be handed to the night shift, and cannot show its work. SoundDoctor does not replace that ear. It gives everyone else a stethoscope, a picture, and a checklist — and gives the veteran something better than "it sounds funny" to work with when they arrive.
+
+## The aha moment
+
+The insight that shaped SoundDoctor was not "machines make diagnostic sounds" — every mechanic knows that. It was that the spectrum has to be visible *on the first screen, before any permission prompt*. Early sketches opened with a record button and a login. Testing that flow on myself, I realised a judge — or a night-shift worker — who hits a microphone prompt before seeing anything working will simply leave. So the first screen auto-runs a synthetic bearing-wear seed: red FFT peak, ranked match, estimated downtime exposure, and checklist, all visible in one glance. The mechanism proves itself before asking for anything. Seed-first, permission-later turned out to be the whole product argument in miniature.
+
+## A tip for builders in the same spot
+
+If your app's core value needs a sensor, a file, or an account, ship a labelled synthetic seed dataset that exercises the full pipeline with zero setup. Three rules made it work here: label every synthetic artefact as synthetic in the UI itself, not just in the README; make the seed path run the *same* code as the real input (same FFT, same matcher), so the demo is evidence about the mechanism rather than a mock-up; and keep the analysis client-side if you can — Amplify's free tier then only has to host a static page, and your running cost stays at an estimated $0/month while users' recordings never leave their devices.
+
+## Built with the Amplify skill in the AWS Agent Toolkit
+
+SoundDoctor was deployed to the new AWS Amplify (Gen 3) free Basic plan in the Sydney region (ap-southeast-2): https://sounddoctor.amplify.app — a static, prebuilt site with no backend, integrations, or custom domain, so nothing bills beyond the free tier. The `aws-amplify` skill from the AWS Agent Toolkit was installed with the official command `aws agent-toolkit add-skill --skill-name aws-amplify`; the sanitised install log and proof notes live in the repository at `docs/agent-toolkit-proof.md`. One honest caveat: the first production deploy was done through the Amplify console's zip upload while the CLI toolchain was being set up, and the skill-based CLI path (`aws amplifygen3 deploy --prebuilt app`) is documented in the proof file for subsequent deploys. I would rather state that plainly than claim a cleaner story than the one that happened.
+
+## What I learned, and what I would do next
+
+I learned that honesty labels are a feature, not a disclaimer: "synthetic seed", "estimate", and "consistent with" wording made the demo *more* convincing, because every number on screen could be traced to an input. I also learned to verify platform generations before writing docs — my first README described Amplify Gen 2 (AppSync/DynamoDB) while the competition requires the new Gen 3; catching that mismatch early saved a submission that would have described a backend the app does not have. Next, I would collect consented real-machine recordings across phone models, validate match scores against teardown findings, add trend charts over saved records, and only then consider whether any server-side component earns its cost.
+
+## Try it
+
+- **Live app:** https://sounddoctor.amplify.app (no sign-up; seed demo works immediately)
+- **Source code:** https://github.com/Youjin-Pixe/sounddoctor (MIT licensed)
+- **Demo video:** _link to be added after public upload — recording prepared, under 3 minutes, synthetic/estimate labels burned into captions_
+- **Category:** #workplace-efficiency
